@@ -1,0 +1,85 @@
+# ============================================================
+#  MEU JORNAL - configuração
+#  Edite este arquivo pelo próprio GitHub (ícone de lápis) para
+#  mudar temas, palavras-chave e portais. A página é refeita
+#  automaticamente na próxima atualização.
+# ============================================================
+
+titulo: "Minhas Notícias"
+fuso: "America/Sao_Paulo"
+
+# Só entram notícias publicadas nas últimas X horas.
+# 72 horas = últimos 3 dias.
+janela_horas: 72
+
+# Quantas notícias mostrar por tema
+por_tema: 12
+
+# ------------------------------------------------------------
+# TEMAS: nome do tema e palavras que identificam a notícia.
+# Notícias que vêm de uma editoria (ex.: feed de Economia do G1)
+# já entram no tema certo, mesmo sem as palavras.
+# Em "busca" fica o que será pesquisado no Google Notícias,
+# limitado aos grandes portais (ex.: Estadão, O Globo, UOL).
+# ------------------------------------------------------------
+temas:
+  - nome: "Política"
+    busca: "política OR governo OR Congresso OR STF"
+    palavras: [lula, governo, congresso, senado, câmara, stf, ministro, ministra, deputado, senador, eleição, eleições, planalto, partido, tse, pec, bolsonaro]
+  - nome: "Economia"
+    busca: "economia OR inflação OR juros OR dólar"
+    palavras: [economia, inflação, ipca, juros, selic, dólar, ibovespa, bolsa, pib, banco central, copom, imposto, tributária, haddad, emprego, desemprego, mercado, petrobras]
+  - nome: "Tecnologia"
+    busca: "tecnologia OR inteligência artificial"
+    palavras: [tecnologia, inteligência artificial, ia generativa, chatgpt, openai, google, apple, microsoft, meta, celular, iphone, android, aplicativo, app, internet, ciberataque, hacker, startup, big tech, chip]
+  - nome: "Saúde"
+    busca: "saúde OR SUS OR vacina OR doença"
+    palavras: [saúde, sus, vacina, vacinação, doença, hospital, médico, médica, câncer, dengue, covid, anvisa, ministério da saúde, tratamento, remédio, medicamento, epidemia, vírus]
+  - nome: "Ciência"
+    busca: "ciência OR pesquisa científica OR estudo"
+    palavras: [ciência, cientistas, pesquisa, pesquisadores, estudo, nasa, espaço, astronomia, clima, aquecimento global, descoberta, fóssil, universidade]
+  - nome: "Mundo"
+    busca: "internacional OR guerra OR Estados Unidos"
+    palavras: [estados unidos, eua, trump, china, rússia, ucrânia, israel, gaza, europa, argentina, onu, otan, guerra, internacional]
+  - nome: "Esportes"
+    busca: "futebol OR esporte OR Brasileirão"
+    palavras: [futebol, brasileirão, copa, seleção, flamengo, palmeiras, corinthians, são paulo, vasco, botafogo, fluminense, grêmio, internacional, santos, cruzeiro, atlético, libertadores, fórmula 1, olimpíada]
+
+# ------------------------------------------------------------
+# PORTAIS (feeds RSS). "tema" é opcional: use quando o feed é
+# de uma editoria específica.
+# ------------------------------------------------------------
+portais:
+  - { nome: "G1", url: "https://g1.globo.com/rss/g1/" }
+  - { nome: "G1", url: "https://g1.globo.com/rss/g1/economia/", tema: "Economia" }
+  - { nome: "G1", url: "https://g1.globo.com/rss/g1/politica/", tema: "Política" }
+  - { nome: "G1", url: "https://g1.globo.com/rss/g1/tecnologia/", tema: "Tecnologia" }
+  - { nome: "G1", url: "https://g1.globo.com/rss/g1/ciencia/", tema: "Ciência" }
+  - { nome: "G1", url: "https://g1.globo.com/rss/g1/saude/", tema: "Saúde" }
+  - { nome: "G1", url: "https://g1.globo.com/rss/g1/mundo/", tema: "Mundo" }
+  - { nome: "ge", url: "https://ge.globo.com/rss/ge/", tema: "Esportes" }
+  - { nome: "Folha de S.Paulo", url: "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml" }
+  - { nome: "Folha de S.Paulo", url: "https://feeds.folha.uol.com.br/poder/rss091.xml", tema: "Política" }
+  - { nome: "Folha de S.Paulo", url: "https://feeds.folha.uol.com.br/mercado/rss091.xml", tema: "Economia" }
+  - { nome: "Folha de S.Paulo", url: "https://feeds.folha.uol.com.br/mundo/rss091.xml", tema: "Mundo" }
+  - { nome: "Folha de S.Paulo", url: "https://feeds.folha.uol.com.br/equilibrioesaude/rss091.xml", tema: "Saúde" }
+  - { nome: "Folha de S.Paulo", url: "https://feeds.folha.uol.com.br/tec/rss091.xml", tema: "Tecnologia" }
+  - { nome: "Folha de S.Paulo", url: "https://feeds.folha.uol.com.br/ciencia/rss091.xml", tema: "Ciência" }
+  - { nome: "Folha de S.Paulo", url: "https://feeds.folha.uol.com.br/esporte/rss091.xml", tema: "Esportes" }
+  - { nome: "BBC News Brasil", url: "https://feeds.bbci.co.uk/portuguese/rss.xml" }
+  - { nome: "CNN Brasil", url: "https://www.cnnbrasil.com.br/feed/" }
+  - { nome: "Agência Brasil", url: "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml" }
+  - { nome: "Poder360", url: "https://www.poder360.com.br/feed/" }
+  - { nome: "InfoMoney", url: "https://www.infomoney.com.br/feed/", tema: "Economia" }
+  - { nome: "DW Brasil", url: "https://rss.dw.com/rdf/rss-br-all" }
+  - { nome: "Metrópoles", url: "https://www.metropoles.com/feed" }
+  - { nome: "Tecnoblog", url: "https://tecnoblog.net/feed/", tema: "Tecnologia" }
+
+# Portais pesquisados no Google Notícias para cada tema
+# (cobre quem não tem feed RSS aberto, como Estadão e O Globo).
+google_noticias:
+  ativo: true
+  sites: [estadao.com.br, oglobo.globo.com, uol.com.br, valor.globo.com, g1.globo.com, folha.uol.com.br, cnnbrasil.com.br]
+
+# Ordem de prioridade dos portais (os primeiros aparecem antes)
+prioridade: ["G1", "Folha de S.Paulo", "Estadão", "O Globo", "UOL", "CNN Brasil", "BBC News Brasil", "Valor Econômico", "Agência Brasil", "ge"]
