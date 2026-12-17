@@ -86,6 +86,8 @@ def le_feed(fonte):
     for e in f.entries:
         titulo = limpa_html(e.get("title", ""), 300)
         link = e.get("link", "")
+        if "redir.folha.com.br" in link and "/*" in link:  # tira o redirecionamento da Folha
+            link = link.split("/*", 1)[1]
         if not titulo or not link.startswith("http"):
             continue
         resumo = limpa_html(e.get("summary") or (e.get("content") or [{}])[0].get("value", ""))

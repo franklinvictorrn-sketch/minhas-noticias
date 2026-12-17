@@ -83,3 +83,17 @@ google_noticias:
 
 # Ordem de prioridade dos portais (os primeiros aparecem antes)
 prioridade: ["G1", "Folha de S.Paulo", "Estadão", "O Globo", "UOL", "CNN Brasil", "BBC News Brasil", "Valor Econômico", "Agência Brasil", "ge"]
+
+# ------------------------------------------------------------
+# ALERTA NO WHATSAPP (todo dia às 10h, horário de Brasília)
+# O horário fica no arquivo .github/workflows/alerta-whatsapp.yml
+# ------------------------------------------------------------
+whatsapp:
+  quantidade: 10          # quantas notícias mandar
+  max_por_tema: 3         # para não vir tudo do mesmo assunto
+  # Deixe vazio [] para usar todos. Exemplos:
+  #   portais: ["G1", "Folha de S.Paulo", "Estadão"]
+  #   temas: ["Política", "Economia", "Saúde"]
+  portais: []
+  temas: []
+  link_pagina: "https://franklinvictorrn-sketch.github.io/minhas-noticias/"
