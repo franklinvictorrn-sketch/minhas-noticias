@@ -39,6 +39,11 @@ def norm(txt):
 def limpa_html(txt, limite=420):
     txt = re.sub(r"<[^>]+>", " ", html.unescape(str(txt or "")))
     txt = re.sub(r"\s+", " ", txt).strip()
+    # tira sobras comuns dos feeds: "Leia mais (data)" e créditos de foto no começo
+    txt = re.sub(r"\s*(Leia mais|Continue lendo|Saiba mais)\b.*$", "", txt, flags=re.I)
+    m = re.match(r"^.{0,80}?\b(Reprodução|Divulgação|Arquivo pessoal)(/[\w .-]+?)?\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])", txt)
+    if m:
+        txt = txt[m.end():]
     if len(txt) > limite:
         txt = txt[:limite].rsplit(" ", 1)[0] + "…"
     return txt
