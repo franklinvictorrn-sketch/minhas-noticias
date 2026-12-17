@@ -89,6 +89,7 @@ def le_feed(fonte):
         itens.append({
             "titulo": titulo, "link": link, "resumo": resumo, "fonte": fonte["nome"],
             "tema_feed": fonte.get("tema"), "data": data_publicacao(e), "imagem": imagem(e),
+            "origem": (e.get("source") or {}).get("href", ""),
         })
     if not itens and getattr(f, "bozo", False):
         return [], "feed inválido"
@@ -102,13 +103,37 @@ def google_noticias(tema, sites, horas):
     url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
         {"q": q, "hl": "pt-BR", "gl": "BR", "ceid": "BR:pt-419"})
     itens, erro = le_feed({"nome": "Google Notícias", "url": url, "tema": tema["nome"]})
+    saida = []
     for it in itens:
         # título vem como "Manchete - Veículo"
         if " - " in it["titulo"]:
             t, veic = it["titulo"].rsplit(" - ", 1)
             it["titulo"], it["fonte"] = t.strip(), veic.strip()
+        if PATROCINADO.search(it["fonte"] + " " + it["titulo"]):
+            continue
+        it["fonte"] = nome_portal(it.get("origem", ""), it["fonte"])
         it["resumo"] = ""
-    return itens, erro
+        saida.append(it)
+    return saida, erro
+
+
+PATROCINADO = re.compile(r"blue studio|patrocinad|publieditorial|conte[uú]do de marca|branded|informe publicit", re.I)
+
+
+def nome_portal(origem, nome):
+    """Usa um nome só por portal (ex.: 'UOL Economia' e 'UOL Notícias' viram 'UOL')."""
+    host = urllib.parse.urlparse(origem).hostname or ""
+    host = host.removeprefix("www.")
+    for dominio in sorted(NOMES_SITES, key=len, reverse=True):
+        if host == dominio or host.endswith("." + dominio):
+            return NOMES_SITES[dominio]
+    n = norm(nome)
+    for prefixo, certo in (("folha", "Folha de S.Paulo"), ("uol", "UOL"), ("o globo", "O Globo"),
+                           ("estadao", "Estadão"), ("valor", "Valor Econômico"), ("g1", "G1"),
+                           ("cnn brasil", "CNN Brasil")):
+        if n.startswith(prefixo):
+            return certo
+    return nome
 
 
 def classifica(item, temas):
@@ -205,7 +230,7 @@ def main():
 
     def serial(n):
         d = n["data"].astimezone(fuso)
-        return {**{k: v for k, v in n.items() if k not in ("data", "tema_feed")},
+        return {**{k: v for k, v in n.items() if k not in ("data", "tema_feed", "origem")},
                 "data": d.isoformat(), "hora": d.strftime("%d/%m %H:%M")}
 
     por_tema = {}
