@@ -177,7 +177,8 @@ $("q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{
   const q=norm(e.target.value.trim());const box=$("res");
   if(q.length<2){box.hidden=true;box.innerHTML="";return}
   const ws=q.split(/\s+/);
-  const hits=L(D.todas).filter(n=>{const t=norm(n.titulo+" "+n.resumo+" "+n.fonte);return ws.every(w=>t.includes(w))}).slice(0,30);
+  // procura no texto, no portal e no tema (ex.: "política" traz todo o tema Política)
+  const hits=L(D.todas).filter(n=>{const t=norm(n.titulo+" "+n.resumo+" "+n.fonte+" "+(n.temas||[]).join(" "));return ws.every(w=>t.includes(w))}).slice(0,60);
   const gn="https://news.google.com/search?hl=pt-BR&gl=BR&ceid=BR:pt-419&q="+encodeURIComponent(e.target.value.trim());
   box.hidden=false;
   box.innerHTML=`<p class="c">${hits.length} ${hits.length===1?"notícia encontrada":"notícias encontradas"} · <a href="${gn}" target="_blank" rel="noopener">pesquisar também no Google Notícias</a></p><div class="cols">${hits.map(n=>card(n)).join("")}</div>`;
