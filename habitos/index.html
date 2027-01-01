@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Folhinha de hábitos</title>
+<meta name="claude:search" content="Aplicativo de hábitos para 2027 em forma de folhinha, o calendário de parede brasileiro. A pessoa planeja bons hábitos pelas quatro leis, marca cada dia com um X de caneta, acompanha a corrente no ano, troca hábitos ruins registrando gatilhos, avalia a rotina num placar e faz uma revisão semanal. Visual vermelho e branco com numeral grande. Também: rastreador de hábitos, habit tracker, diário de hábitos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1315);--ink:light-dark(#17181c,#f6eeee);--soft:light-dark(#5b5d66,#c0b1b4);--line:light-dark(#dcdce1,#47363a);--fill:light-dark(#f4f4f6,#281d20);--red:light-dark(#cf1f2b,#8f121c);--redtxt:light-dark(#b81722,#ff9c9f);--pen:light-dark(#1d4bd0,#94b2ff);--onpen:light-dark(#fff,#101a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Arial Narrow",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;font-stretch:88%;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(28px,4.5vw,40px)}h3{font-size:18px;line-height:1.25}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.btn.main{background:var(--pen);border-color:var(--pen);color:var(--onpen)}
+.link{background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}
+.soft{color:var(--soft)}small{font-size:14px}
+
+/* parede vermelha e folhinha */
+aside{background:var(--red);color:#fff;padding:20px max(5vw,16px) 28px}
+aside h1{font-size:22px}
+.leafwrap{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:22px;align-items:center;margin-top:16px}
+.leaf{position:relative;background:#fffdfb;color:#17181c;text-align:center;border-radius:3px;box-shadow:0 5px 0 #e6dcda,0 9px 0 #cfc0be,0 16px 0 #00000026}
+.leaf header{background:#17181c;color:#fff;font-weight:700;padding:7px 4px;border-radius:3px 3px 0 0;font-size:15px}
+.leaf b{display:block;font-size:clamp(118px,32vw,158px);font-weight:900;font-stretch:72%;line-height:.86;padding:16px 0 8px;letter-spacing:-.03em}
+.leaf.red b,.leaf.red span{color:#cf1f2b}
+.leaf span{display:block;font-weight:700;font-size:17px}
+.leaf small{display:block;padding:2px 8px 12px;color:#55575f}
+.leaf svg{position:absolute;inset:36px 8px 8px;width:calc(100% - 16px);height:calc(100% - 44px);pointer-events:none}
+.leaf path{fill:none;stroke:#1d4bd0;stroke-width:5;stroke-linecap:round;opacity:.85;stroke-dasharray:1;animation:pen .45s ease-out both}
+.leaf path+path{animation-delay:.3s}
+@keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tip{font-size:17px;line-height:1.4;max-width:36ch}.tip small{display:block;margin-top:8px;opacity:.9}
+.daynav{display:flex;gap:8px;margin-top:30px;flex-wrap:wrap}
+.daynav button{min-height:44px;min-width:44px;background:#00000030;color:#fff;border:0;border-radius:6px;padding:0 14px;font-weight:600}
+.daynav button:disabled{opacity:.4;cursor:default}
+aside :focus-visible{outline-color:#fff}
+
+nav{display:flex;border-bottom:1.5px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2;padding-inline:max(5vw - 10px,6px)}
+nav a{flex:1;text-align:center;padding:13px 4px 11px;color:var(--soft);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;font-size:clamp(14px,3.8vw,16px)}
+nav a[aria-current]{color:var(--ink);border-color:var(--redtxt)}
+.view{padding:28px max(5vw,16px) 72px;display:grid;gap:24px;align-content:start}
+.note{background:var(--fill);padding:12px 16px;border-radius:6px}
+
+/* hoje */
+.hab{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 16px;padding:18px 0;border-top:1.5px solid var(--line)}
+.box{width:60px;height:60px;border:2.5px solid var(--ink);border-radius:5px;background:var(--bg);padding:5px}
+.box svg{width:100%;height:100%;display:block}.box path,.cal path{fill:none;stroke:var(--pen);stroke-width:9;stroke-linecap:round}
+.hab h3{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:20px}
+.tag{font-size:13px;font-weight:600;background:var(--fill);border-radius:4px;padding:2px 8px}
+.warn{color:var(--redtxt);font-weight:600}
+.mini{min-height:44px;text-align:left;border:1.5px dashed var(--soft);background:none;border-radius:6px;padding:6px 14px}
+.mini[aria-pressed=true]{border:1.5px solid var(--pen);background:var(--pen);color:var(--onpen)}
+.pres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.pres button{text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);min-height:44px}
+.pres button:hover{border-color:var(--pen)}.pres b{display:block}
+
+/* ano */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}
+.stats b{display:block;font-size:48px;font-weight:900;font-stretch:75%;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px}
+.cal h3{font-size:16px;margin-bottom:6px}.cal .m{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.cal button{position:relative;border:0;background:none;padding:0;aspect-ratio:1;font-size:13px;font-variant-numeric:tabular-nums;border-radius:3px}
+.cal button:disabled{color:var(--soft);cursor:default}
+.cal .f{color:var(--redtxt)!important}.cal .t{outline:2px solid var(--ink)}
+.cal svg{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px)}
+
+/* trocar */
+.loop{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.loop div{background:var(--fill);padding:12px 14px;border-radius:6px;position:relative}
+.loop small{display:block;color:var(--soft)}.loop s{color:var(--soft);display:block}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:5px 0}
+.bar i{display:block;height:18px;background:var(--pen);border-radius:2px;min-width:3px}.bar u{background:var(--fill);text-decoration:none;border-radius:2px}
+.log{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0;align-items:center}
+@media(max-width:560px){.loop{grid-template-columns:1fr}}
+
+/* formulários */
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(680px,100vw);max-width:100vw;max-height:100dvh;border-radius:8px}
+dialog::backdrop{background:#000a}
+form{padding:24px max(4vw,16px);display:grid;gap:22px}
+fieldset{border:0;border-top:1.5px solid var(--line);margin:0;padding:16px 0 0;display:grid;gap:14px}
+legend{font-weight:800;font-size:19px;padding:0 10px 0 0;float:left;width:100%}
+label{display:grid;gap:5px;font-weight:600}label small{font-weight:400;color:var(--soft)}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--soft);border-radius:6px;background:var(--bg);font-size:16px;font-weight:400}
+textarea{min-height:88px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:block;position:relative}.chips input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}
+.chips span{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 12px;border:1.5px solid var(--soft);border-radius:6px}
+.chips input:checked+span{background:var(--pen);border-color:var(--pen);color:var(--onpen)}
+.chips input:focus-visible+span{outline:3px solid var(--pen);outline-offset:2px}
+.check{display:flex;gap:12px;align-items:flex-start}.check input{width:22px;min-height:22px;flex:none}
+#frase{font-size:19px;line-height:1.35;font-weight:600}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1.5px solid var(--line)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 18px;border-radius:6px;display:flex;gap:14px;align-items:center;z-index:9;min-height:48px}
+#toast button{background:none;border:0;min-height:44px;font-weight:700;text-decoration:underline}
+@media(max-width:819px){body:not([data-v=hoje]) .leafwrap,body:not([data-v=hoje]) .daynav{display:none}body:not([data-v=hoje]) aside{padding-block:12px}}
+@media(min-width:820px){body{display:grid;grid-template-columns:minmax(300px,35vw) minmax(0,1fr);max-width:none}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:28px clamp(24px,3vw,56px)}
+.leafwrap{grid-template-columns:minmax(0,340px);gap:36px;margin-top:22px}.leaf b{font-size:clamp(170px,19vw,260px)}.leaf span{font-size:21px}
+nav{padding-inline:calc(clamp(24px,4vw,64px) - 12px)}nav a{flex:none;padding:18px 14px 14px}
+.view{padding:36px clamp(24px,4vw,64px) 80px;max-width:1000px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body data-v="hoje">
+<aside>
+  <h1>Folhinha de hábitos</h1>
+  <div class="leafwrap"><div class="leaf" id="leaf"></div><p class="tip" id="tip"></p></div>
+  <div class="daynav"><button id="dprev" aria-label="Dia anterior">Dia anterior</button><button id="dnext" aria-label="Dia seguinte">Dia seguinte</button><button id="dhoje">Voltar a hoje</button></div>
+</aside>
+<main>
+  <nav aria-label="Seções"><a href="#hoje">Hoje</a><a href="#ano">O ano</a><a href="#trocar">Trocar</a><a href="#revisao">Revisão</a></nav>
+  <div id="aviso" hidden style="padding:16px max(5vw,16px) 0"><div class="note row between"><span id="avisotxt" style="flex:1 1 240px"></span><button class="btn" id="trazer" hidden>Trazer para cá</button></div></div>
+  <section class="view" id="v-hoje"></section>
+  <section class="view" id="v-ano" hidden></section>
+  <section class="view" id="v-trocar" hidden><div id="t-din" style="display:grid;gap:24px"></div>
+    <section style="border-top:1.5px solid var(--line);padding-top:22px;display:grid;gap:14px"><h2 style="font-size:28px">Placar de hábitos</h2>
+    <p class="soft" style="max-width:62ch">Liste o que você já faz num dia comum, do acordar ao dormir, sem julgar. Depois pergunte: isto é um voto em quem eu quero ser?</p>
+    <form id="fp" style="padding:0;gap:12px" novalidate><label>O que eu já faço<input id="p-nome" maxlength="70" placeholder="olhar o celular ao acordar"></label>
+    <div class="row"><div class="chips" role="group" aria-label="Efeito"><label><input type="radio" name="ef" id="p-mais" value="1"><span>Ajuda</span></label><label><input type="radio" name="ef" id="p-neu" value="0" checked><span>Neutro</span></label><label><input type="radio" name="ef" id="p-men" value="-1"><span>Atrapalha</span></label></div><button class="btn" type="submit">Incluir</button></div></form>
+    <div id="placar"></div></section>
+  </section>
+  <section class="view" id="v-revisao" hidden>
+    <div class="row between"><h2>Revisão da semana</h2><div class="row"><button class="btn" id="sprev">Anterior</button><button class="btn" id="snext">Seguinte</button></div></div>
+    <div id="r-resumo"></div>
+    <label>O que funcionou, e por quê?<textarea id="r-bem"></textarea></label>
+    <label>O que atrapalhou?<small>Procure a deixa que faltou ou o atrito que sobrou, não a culpa.</small><textarea id="r-mal"></textarea></label>
+    <label>Que prova esta semana deu de quem você está se tornando?<textarea id="r-prova"></textarea></label>
+    <label>Um só ajuste para a próxima semana<small>Ele aparece na tela Hoje durante a semana seguinte.</small><textarea id="r-ajuste"></textarea></label>
+    <p class="soft" id="r-status" role="status">Salva sozinho enquanto você escreve.</p>
+  </section>
+</main>
+
+<dialog id="dh" aria-labelledby="fh-t"><form id="fh" novalidate>
+  <div class="row between"><h2 id="fh-t">Novo hábito</h2><button type="button" class="link" data-close>Fechar</button></div>
+  <div class="chips" role="group" aria-label="Tipo"><label><input type="radio" name="tipo" id="h-criar" value="criar" checked><span>Criar um bom hábito</span></label><label><input type="radio" name="tipo" id="h-trocar" value="trocar"><span>Trocar um hábito ruim</span></label></div>
+  <p id="frase" aria-live="polite"></p>
+  <p class="warn" id="h-erro" role="alert" hidden></p>
+  <fieldset><legend>Quem você quer ser</legend>
+    <label>Nome do hábito<input id="h-nome" maxlength="60" placeholder="Ler à noite"></label>
+    <label>Sou uma pessoa que…<small>Cada marca na folhinha é um voto nessa identidade.</small><input id="h-ident" maxlength="90" placeholder="lê todos os dias"></label>
+  </fieldset>
+  <fieldset><legend>Deixa: torne claro</legend>
+    <label>Depois de…<small>Empilhe sobre algo que você já faz sempre. Ao trocar um hábito, escreva aqui o gatilho.</small><input id="h-deixa" maxlength="90" placeholder="escovar os dentes"></label>
+    <div class="two"><label>Horário<input id="h-hora" type="time"></label><label>Lugar<input id="h-local" maxlength="60" placeholder="na cama"></label></div>
+    <div class="chips" id="h-dias" role="group" aria-label="Dias da semana"></div>
+    <label>Começa em<input id="h-inicio" type="date"></label>
+  </fieldset>
+  <fieldset><legend>Ambiente: torne claro e fácil</legend>
+    <label><span id="l-amb">O que deixar preparado</span><small id="s-amb"></small><input id="h-amb" maxlength="120"></label>
+  </fieldset>
+  <fieldset><legend>Anseio: torne atraente</legend>
+    <label>Junte com algo de que você gosta<input id="h-atrai" maxlength="90" placeholder="um chá quente, só nessa hora"></label>
+  </fieldset>
+  <fieldset><legend>Rotina: torne fácil</legend>
+    <label id="l-antiga" hidden>Rotina antiga, a que sai<input id="h-antiga" maxlength="90" placeholder="abrir a rede social"></label>
+    <label><span id="l-mini">Versão de dois minutos</span><small>Pequena a ponto de caber no seu pior dia.</small><input id="h-mini" maxlength="90" placeholder="ler uma página"></label>
+    <label>Versão completa<input id="h-full" maxlength="90" placeholder="ler 20 minutos"></label>
+    <label>Quando der errado<small>Decida antes: se o obstáculo aparecer, o que você faz?</small><input id="h-plano" maxlength="140" placeholder="se eu chegar tarde, leio um parágrafo"></label>
+  </fieldset>
+  <fieldset><legend>Recompensa: torne satisfatório</legend>
+    <label>Logo em seguida eu ganho…<input id="h-recomp" maxlength="90" placeholder="marcar o X e apagar a luz sem culpa"></label>
+    <label>Meu contrato de hábito<small>Quem acompanha você, e o que acontece se você falhar duas vezes?</small><input id="h-contrato" maxlength="140" placeholder="a Ana sabe; se eu falhar duas vezes, pago o café"></label>
+    <label class="check"><input type="checkbox" id="h-angular"><span>É um hábito angular<br><small>Um que puxa outros, como o exercício costuma puxar o sono e a comida. Escolha um ou dois.</small></span></label>
+  </fieldset>
+  <div class="row" id="h-extra"><a class="btn" id="h-agenda" target="_blank" rel="noopener">Criar lembrete no Google Agenda</a><button type="button" class="btn" id="h-pausa">Pausar</button><button type="button" class="btn warn" id="h-del">Excluir</button></div>
+  <div class="foot row"><button class="btn main" type="submit">Salvar hábito</button></div>
+</form></dialog>
+
+<dialog id="du" aria-labelledby="fu-t"><form id="fu" novalidate>
+  <div class="row between"><h2 id="fu-t">Registrar uma vontade</h2><button type="button" class="link" data-close>Fechar</button></div>
+  <p class="soft">Anote na hora em que ela vier. A hora entra sozinha ao salvar.</p>
+  <label>Hábito<select id="u-hab"></select></label>
+  <label>Onde você está?<input id="u-lugar" maxlength="50" placeholder="no sofá"></label>
+  <div><p style="font-weight:600;margin-bottom:6px">Como se sente?</p><div class="chips" id="u-emo"></div></div>
+  <label>Quem está por perto?<input id="u-quem" maxlength="50" placeholder="ninguém"></label>
+  <label>O que você acabou de fazer?<input id="u-antes" maxlength="70" placeholder="terminei uma reunião"></label>
+  <label>Que recompensa você testou?<small>Troque a cada vez: uma volta, uma conversa, água. Se em 15 minutos a vontade passar, era isso que você buscava.</small><input id="u-recomp" maxlength="70"></label>
+  <div class="chips" role="group" aria-label="O que você fez"><label><input type="radio" name="fez" id="u-nova" value="nova" checked><span>Fiz a rotina nova</span></label><label><input type="radio" name="fez" id="u-velha" value="antiga"><span>Fiz a rotina antiga</span></label></div>
+  <div class="foot"><button class="btn main" type="submit">Salvar registro</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MES='janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ');
+const DIA=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'], DC=['dom','seg','ter','qua','qui','sex','sáb'];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const hoje=()=>iso(new Date()), dow=s=>dt(s).getDay(), curta=s=>dt(s).getDate()+' de '+MES[dt(s).getMonth()];
+const seg=s=>add(s,-((dow(s)+6)%7));
+const FER={'01-01':'Confraternização Universal','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','10-12':'Nossa Senhora Aparecida','11-02':'Finados','11-15':'Proclamação da República','11-20':'Consciência Negra','12-25':'Natal'};
+const fer=s=>s==='2027-03-26'?'Sexta-feira Santa':FER[s.slice(5)];
+const H='Hábitos atômicos, James Clear',P='O poder do hábito, Charles Duhigg';
+const DICAS=[['Você não sobe ao nível das suas metas. Você cai ao nível do seu sistema. Cuide do sistema.',H],['Todo hábito é um circuito: deixa, rotina, recompensa. Para mudá-lo, descubra as três partes.',P],['Nos primeiros dias, aparecer vale mais que render. Faça a versão de dois minutos.',H],['Não dá para apagar um hábito ruim, mas dá para trocar a rotina entre a mesma deixa e a mesma recompensa.',P],['Falhar um dia é acidente. Falhar dois é o começo de outro hábito.',H],['Um hábito angular muda outros sem que você mande. Qual é o seu?',P],['O ambiente decide mais que a vontade. Deixe a deixa à vista.',H],['A força de vontade cansa como um músculo. Decida antes o que fará na hora difícil.',P],['Empilhe: depois do que já faço, faço o novo.',H],['Pequenas vitórias abrem caminho para as grandes. Comemore a de hoje.',P],['Some atrito ao que quer evitar e tire atrito do que quer repetir.',H],['Mudar fica mais fácil quando há um grupo em que se acredita. Conte a alguém.',P],['Cada ação é um voto em quem você quer ser.',H],['É o anseio pela recompensa que move o circuito. Escolha uma que você deseje de verdade.',P]];
+const PRE=[
+{nome:'Ler à noite',ident:'lê todos os dias',deixa:'escovar os dentes',hora:'22:00',local:'na cama',mini:'ler uma página',full:'ler 20 minutos',recomp:'marcar o X e apagar a luz',amb:'o livro em cima do travesseiro'},
+{nome:'Caminhar',ident:'se movimenta todo dia',deixa:'tomar café',hora:'07:00',local:'na rua de casa',atrai:'meu podcast favorito, só na caminhada',mini:'calçar o tênis e sair na porta',full:'caminhar 30 minutos',recomp:'um banho demorado',amb:'tênis e roupa ao lado da cama',angular:true},
+{nome:'Meditar',ident:'cuida da própria cabeça',deixa:'sair da cama',hora:'06:45',local:'na sala',mini:'respirar fundo dez vezes',full:'meditar 10 minutos',recomp:'o primeiro café'},
+{nome:'Anotar os gastos',ident:'sabe para onde vai o dinheiro',deixa:'jantar',hora:'20:30',local:'na mesa',mini:'anotar um gasto',full:'anotar todos os gastos do dia',recomp:'ver quanto sobrou',angular:true},
+{nome:'Estudar inglês',ident:'aprende um pouco por dia',deixa:'almoçar',hora:'13:00',local:'na mesa de trabalho',mini:'rever cinco palavras',full:'estudar 25 minutos',recomp:'um episódio sem legenda',dias:[1,2,3,4,5]},
+{nome:'Dormir na hora',ident:'dorme bem',deixa:'desligar a TV',hora:'22:30',local:'no quarto',mini:'deixar o celular fora do quarto',full:'apagar a luz às 23h',recomp:'acordar sem soneca',angular:true},
+{tipo:'trocar',nome:'Menos celular',ident:'usa o celular com intenção',deixa:'sentir tédio',local:'no sofá',antiga:'rolar a rede social',mini:'levantar e beber água',full:'ler ou dar uma volta',recomp:'uma pausa de verdade',amb:'tirar o aplicativo da tela inicial e deixar o celular em outro cômodo'}];
+const EMO=['tédio','ansiedade','cansaço','estresse','solidão','fome','alegria','neutro'];
+const X='<svg viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 9C22 22 38 40 53 52"/><path pathLength="1" d="M52 7C40 21 20 40 7 54"/></svg>';
+const T='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M52 7C40 21 20 40 7 54"/></svg>';
+
+/* ---------- dados: banco da conta quando existe, senão este navegador ---------- */
+const COL=['habitos','impulsos','revisoes','placar'], D={habitos:{},impulsos:{},revisoes:{},placar:{}}, ok={};
+const merge=(a,b)=>{const r={...a};for(const k in b)r[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(r[k]||{},b[k]):b[k];return r};
+let B=null; const fila={};
+const lerLocal=()=>{try{return JSON.parse(localStorage.getItem('folhinha'))}catch{return null}};
+const local={go(c,id,v){if(v===null)delete D[c][id];else D[c][id]=v;try{localStorage.setItem('folhinha',JSON.stringify(D))}catch{aviso('Este navegador não deixa guardar dados. O que você marcar some ao fechar.')}draw()}};
+function grava(c,id,f,v){
+  if(!B)return Promise.resolve(toast('Ainda abrindo seus registros. Tente de novo em instantes.'));
+  if(B===local){local.go(c,id,f==='delete'?null:f==='update'?merge(D[c][id]||{},v):v);return Promise.resolve(true)}
+  const k=c+id,ref=B(c).doc(id);
+  return fila[k]=(fila[k]||Promise.resolve()).then(()=>f==='delete'?ref.delete():ref[f](v)).then(()=>true,e=>{toast(e?.code==='quota_exceeded'?'O espaço acabou e isto não foi salvo.':'Não consegui salvar. Confira a conexão e tente de novo.');return false});
+}
+function aviso(t,bt){$('aviso').hidden=!t;$('avisotxt').textContent=t||'';$('trazer').hidden=!bt}
+function usarLocal(msg){B=local;const s=lerLocal();for(const c of COL){D[c]=s?.[c]||{};ok[c]=true}aviso(msg);draw()}
+async function abrir(){
+  if(!window.claude?.use)return usarLocal('');
+  const db=await claude.use('db').catch(()=>null), user=db&&await claude.use('user').catch(()=>null), id=user&&await user.id();
+  if(!db||!id)return usarLocal('Sem acesso à sua conta aqui. As marcas ficam só neste navegador.');
+  B=c=>db.collection('data/users/'+id+'/lists/'+c);
+  const tm=setTimeout(()=>aviso('Seus registros estão demorando a responder. O que aparece pode estar desatualizado.'),10000);
+  for(const c of COL)B(c).onSnapshot(s=>{
+    D[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
+    if(!s.metadata.fromCache){ok[c]=true;if(COL.every(k=>ok[k])){clearTimeout(tm);const l=lerLocal();
+      const n=l?COL.reduce((a,k)=>a+Object.keys(l[k]||{}).filter(i=>!D[k][i]).length,0):0;
+      n?aviso('Há registros guardados só neste navegador.',true):aviso('')}}
+    draw()},()=>{clearTimeout(tm);aviso('A conexão com seus registros caiu. Reabra a página para continuar.')});
+}
+$('trazer').onclick=async()=>{const l=lerLocal();let tudo=true;for(const c of COL)for(const i in l[c]||{})if(!D[c][i])tudo=await grava(c,i,'set',l[c][i])&&tudo;if(tudo){try{localStorage.removeItem('folhinha')}catch{}aviso('')}};
+
+/* ---------- regras ---------- */
+const habs=()=>Object.entries(D.habitos).map(([id,h])=>({...h,id})).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99')||(a.criado||0)-(b.criado||0));
+const feito=(h,d)=>h.marks?.[d]>0;
+const pausado=(h,d)=>(h.pausas||[]).some(p=>p.de<=d&&(!p.ate||d<=p.ate));
+const diasEm=(h,d)=>{let r=h.agenda[0].dias;for(const a of h.agenda)if(a.de<=d)r=a.dias;return r};
+const due=(h,d)=>d>=h.inicio&&diasEm(h,d).includes(dow(d))&&!pausado(h,d);
+function conta(h){
+  const t=hoje();let d=h.inicio,cur=0,max=0,n=0,falhas=0;
+  for(const k in h.marks||{})if(h.marks[k]>0&&k<d)d=k;
+  const lim=add(t,-29);let a=0,b=0;
+  for(;d<=t;d=add(d,1)){const f=feito(h,d),q=due(h,d);
+    if(f){n++;cur++;falhas=0;max=Math.max(max,cur)}else if(q&&d<t){cur=0;falhas++}
+    if(d>=lim&&(f||q&&d<t)){b++;if(f)a++}}
+  return{n,cur,max,falhas,pct:b?Math.round(a/b*100):null,b};
+}
+const fase=n=>n<21?'Começando':n<66?'Firmando':'Mantendo';
+const nx=(n,s,p)=>n+' '+(n===1?s:p);
+function conselho(h,c){
+  if(c.falhas>=2)return['Falhou '+c.falhas+' vezes seguidas. Recomece pela versão mínima e confira se a deixa ainda existe.',1];
+  if(c.falhas===1)return['Falhou na última vez. Hoje é o dia que importa: não falhe duas.',1];
+  const u=Object.keys(h.marks||{}).filter(k=>h.marks[k]>0).sort().slice(-10);
+  if(h.full&&u.length===10&&c.pct>=85&&u.filter(k=>h.marks[k]===1).length>=7)return['A versão mínima já firmou. Experimente a completa: '+h.full+'.'];
+  return null;
+}
+
+/* ---------- telas ---------- */
+let dia=hoje(), ultimo=dia, sel='', sem=seg(dia), vista='hoje';
+function paint(el,html){if(el._h===html)return;const f=document.activeElement?.id,in_=el.contains(document.activeElement);el._h=html;el.innerHTML=html;if(in_&&f)$(f)?.focus()}
+const carregando='<h2>Abrindo seus registros…</h2>';
+function folha(){
+  const d=dt(dia),hs=habs().filter(h=>due(h,dia)||feito(h,dia)),n=hs.filter(h=>feito(h,dia)).length,f=fer(dia);
+  $('leaf').className='leaf'+(d.getDay()===0||f?' red':'');
+  paint($('leaf'),`<header>${cap(MES[d.getMonth()])} ${d.getFullYear()}</header><b>${d.getDate()}</b><span>${cap(DIA[d.getDay()])}</span><small>${f?esc(f):hs.length?n+' de '+nx(hs.length,'hábito','hábitos'):'Nada marcado'}</small>${hs.length&&n===hs.length?X:''}`);
+  const k=DICAS[Math.round(dt(dia)/864e5)%DICAS.length];
+  paint($('tip'),esc(k[0])+`<small>Ideia de ${esc(k[1])}</small>`);
+  $('dnext').disabled=dia>=hoje();$('dhoje').hidden=dia===hoje();
+}
+const presets=()=>`<div class="pres">${PRE.map((p,i)=>`<button id="pre${i}" data-pre="${i}"><b>${p.nome}</b><span class="soft">${p.tipo?'Trocar: ':''}${p.mini}</span></button>`).join('')}</div>`;
+function vHoje(){
+  const all=habs(),hs=all.filter(h=>due(h,dia)||feito(h,dia)),t=hoje();
+  if(!all.length)return ok.habitos?`<div><h2>Comece por um hábito bem pequeno</h2><p class="soft" style="margin-top:10px;max-width:60ch">Escolha um modelo e ajuste ao seu dia, ou escreva o seu. Um ou dois bastam agora: some outros quando estes já saírem sem pensar.</p></div>${presets()}<div><button class="btn main" data-novo id="novo">Escrever o meu</button></div>`:carregando;
+  const aj=D.revisoes[add(seg(dia),-7)]?.ajuste;
+  const fora=all.filter(h=>!hs.includes(h));
+  return `<div class="row between"><h2>${dia===t?'Hoje':cap(curta(dia))}</h2><button class="btn main" data-novo id="novo">Novo hábito</button></div>
+  ${aj?`<p class="note"><b>Ajuste desta semana:</b> ${esc(aj)}</p>`:''}
+  <div>${hs.map(h=>{const c=conta(h),m=h.marks?.[dia]||0,w=dia===t&&!m&&conselho(h,c),tr=h.tipo==='trocar';
+    const q=[h.deixa&&(tr?'Gatilho: ':'Depois de ')+h.deixa,h.hora,h.local].filter(Boolean).join(', ');
+    return `<article class="hab"><button class="box" id="x-${h.id}" data-m="2" data-h="${h.id}" aria-pressed="${m>0}" aria-label="Marcar ${esc(h.nome)} como feito">${m===2?X:m===1?T:''}</button>
+    <div><h3>${esc(h.nome)}${h.angular?'<span class="tag">Hábito angular</span>':''}</h3>
+    ${q?`<p>${esc(q)}</p>`:''}<p class="soft">${c.cur?'Corrente de '+nx(c.cur,'dia','dias')+'. ':''}${fase(c.n)}, ${nx(c.n,'vez','vezes')}${h.ident?'. Um voto em quem '+esc(h.ident):''}.</p>
+    ${w?`<p class="${w[1]?'warn':''}">${esc(w[0])}</p>${w[1]&&h.plano?`<p>Seu plano: ${esc(h.plano)}</p>`:''}${w[1]&&h.contrato?`<p>Seu contrato: ${esc(h.contrato)}</p>`:''}`:''}
+    ${m&&h.recomp?`<p>Agora a recompensa: ${esc(h.recomp)}</p>`:''}
+    <div class="row" style="margin-top:8px"><button class="mini" id="m-${h.id}" data-m="1" data-h="${h.id}" aria-pressed="${m===1}">Só o mínimo: ${esc(h.mini)}</button><button class="link" id="p-${h.id}" data-ed="${h.id}" aria-label="Ver plano de ${esc(h.nome)}">Ver plano</button></div></div></article>`}).join('')||'<p class="note">Nenhum hábito previsto para este dia.</p>'}</div>
+  ${fora.length?`<div><p class="soft">Fora deste dia</p><div class="row">${fora.map(h=>`<button class="link" id="p-${h.id}" data-ed="${h.id}">${esc(h.nome)}${pausado(h,dia)?' (em pausa)':''}</button>`).join('')}</div></div>`:''}`;
+}
+function vAno(){
+  const all=habs();if(!ok.habitos&&!all.length)return carregando;
+  if(!D.habitos[sel])sel='';
+  const Y=Math.max(2027,dt(hoje()).getFullYear()),t=hoje(),hs=sel?all.filter(h=>h.id===sel):all;
+  const cs=hs.map(conta),tot=cs.reduce((a,c)=>a+c.n,0);let st;
+  if(sel){const c=cs[0];st=[[c.cur,'corrente atual'],[c.max,'maior corrente'],[c.n,'vezes feitas'],[c.pct==null?'–':c.pct+'%','de acerto em 30 dias']]}
+  else{let inteiros=0;for(let d=Y+'-01-01';d<=t;d=add(d,1)){const q=hs.filter(h=>due(h,d)||feito(h,d));if(q.length&&q.every(h=>feito(h,d)))inteiros++}
+    st=[[tot,'marcas feitas'],[inteiros,'dias completos'],[Math.max(0,...cs.map(c=>c.max)),'maior corrente'],[cs.filter(c=>c.n>=66).length,'em manutenção']]}
+  const meses=MES.map((m,i)=>{const p=String(i+1).padStart(2,'0'),n=new Date(Y,i+1,0).getDate(),v=new Date(Y,i,1).getDay();
+    return `<div><h3>${cap(m)}</h3><div class="m">${Array.from({length:n},(_,j)=>{const d=`${Y}-${p}-${String(j+1).padStart(2,'0')}`;let s='',l='';
+      if(d<=t){const q=hs.filter(h=>due(h,d)||feito(h,d)),f=q.filter(h=>feito(h,d)),cheio=q.length&&f.length===q.length&&(!sel||f[0].marks[d]===2);
+        s=cheio?X:f.length?T:'';l=q.length?`, ${f.length} de ${q.length}`:''}
+      return `<button id="c${d}" data-dia="${d}" ${d>t?'disabled':''} class="${dow(d)===0||fer(d)?'f':''} ${d===t?'t':''}" aria-label="${curta(d)}${l}"${j?'':` style="grid-column-start:${v+1}"`}>${j+1}${s}</button>`}).join('')}</div></div>`}).join('');
+  const c=sel&&cs[0];
+  return `<div class="row between"><h2>${Y} em marcas</h2><label style="flex:0 1 240px"><span class="soft">Mostrar</span><select id="filtro"><option value="">Todos os hábitos</option>${all.map(h=>`<option value="${h.id}" ${h.id===sel?'selected':''}>${esc(h.nome)}</option>`).join('')}</select></label></div>
+  <div class="stats">${st.map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('')}</div>
+  ${c?`<p class="note"><b>${fase(c.n)}.</b> ${c.n<21?'Proteja a repetição, não o desempenho. A versão mínima conta inteira para a corrente.':c.n<66?'O gesto está ganhando automatismo. Suba a dificuldade aos poucos, só o bastante para não entediar.':'Agora o risco é o tédio e a distração. Mantenha a deixa fixa e use a revisão semanal para refinar.'} <span class="soft">As fases mudam com 21 e 66 repetições. 66 dias foi a média num estudo de Phillippa Lally e colegas, com grande variação: de 18 a uma projeção de 254 dias. Nele, falhar uma vez não atrapalhou.</span></p>`:''}
+  <p class="soft">${sel?'X é a versão completa, um traço é a mínima.':'X é dia completo, um traço é dia com parte feita.'} Toque em um dia para abrir.</p><div class="cal">${meses}</div>`;
+}
+const imp=()=>Object.entries(D.impulsos).map(([id,u])=>({...u,id})).sort((a,b)=>b.quando-a.quando);
+const faixa=q=>{const h=new Date(q).getHours();return h<6?'madrugada':h<12?'manhã':h<18?'tarde':'noite'};
+function vTrocar(){
+  const hs=habs().filter(h=>h.tipo==='trocar');if(!ok.habitos&&!hs.length)return carregando;
+  const top=`<div class="row between"><h2>Trocar um hábito ruim</h2>${hs.length?'<button class="btn main" id="vontade" data-u="">Registrar vontade</button>':''}</div>`;
+  if(!hs.length)return top+`<p style="max-width:62ch">A vontade não some por ordem sua. O que funciona é manter a deixa e a recompensa e pôr outra rotina no meio. Anote as vontades por alguns dias e o padrão aparece.</p><div class="loop"><div><small>Deixa</small>sentir tédio</div><div><small>Rotina</small><s>rolar a rede social</s>levantar e beber água</div><div><small>Recompensa</small>uma pausa de verdade</div></div><p class="soft">Exemplo de circuito</p><div class="row"><button class="btn main" id="novo-t" data-novo="trocar">Escolher o que trocar</button></div>`;
+  return top+hs.map(h=>{const us=imp().filter(u=>u.hab===h.id),n=us.length,v=us.filter(u=>u.fez==='nova').length;
+    const campos=[['Hora',u=>faixa(u.quando)],['Lugar',u=>u.lugar],['Emoção',u=>u.emo],['Companhia',u=>u.quem],['Logo antes',u=>u.antes]].map(([k,g])=>{const m={};us.forEach(u=>{const x=(g(u)||'').trim().toLowerCase();if(x)m[x]=(m[x]||0)+1});const e=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return e&&{k,v:e[0],n:e[1]}}).filter(Boolean).sort((a,b)=>b.n-a.n);
+    return `<section style="border-top:1.5px solid var(--line);padding-top:18px"><div class="row between"><h3 style="font-size:22px">${esc(h.nome)}</h3><button class="link" data-ed="${h.id}" id="t-${h.id}">Ver plano</button></div>
+    <div class="loop"><div><small>Deixa</small>${esc(h.deixa||'A descobrir com os registros')}</div><div><small>Rotina</small>${h.antiga?`<s>${esc(h.antiga)}</s>`:''}${esc(h.mini)}</div><div><small>Recompensa</small>${esc(h.recomp||'A descobrir testando')}</div></div>
+    ${n?`<p><b>${nx(n,'vontade registrada','vontades registradas')}.</b> Em ${v} você fez a rotina nova.</p>`:'<p class="soft">Nenhuma vontade registrada ainda.</p>'}
+    ${n>=5?`<h3 style="margin:16px 0 6px">O que mais se repete</h3>${campos.map(c=>`<div class="bar"><span>${c.k}: ${esc(c.v)}</span><u><i style="width:${c.n/n*100}%"></i></u><span>${c.n} de ${n}</span></div>`).join('')}<p class="soft" style="margin-top:8px">A barra mais longa é a melhor candidata a gatilho. Escreva-a no plano e prepare a rotina nova para ela.</p>`:n?`<p class="soft">Com 5 registros, mostro o que se repete. ${5-n===1?'Falta 1.':'Faltam '+(5-n)+'.'}</p>`:''}
+    ${n?`<div style="margin-top:14px">${us.slice(0,8).map(u=>{const q=new Date(u.quando);return `<div class="log"><span>${q.getDate()}/${q.getMonth()+1}, ${String(q.getHours()).padStart(2,'0')}:${String(q.getMinutes()).padStart(2,'0')}. ${esc([u.emo,u.lugar,u.antes,u.recomp&&'testou: '+u.recomp].filter(Boolean).join(', '))} <span class="soft">(rotina ${u.fez})</span></span><button class="link" id="d-${u.id}" data-delu="${u.id}">Apagar</button></div>`}).join('')}</div>`:''}</section>`}).join('')+`<div><button class="btn" id="novo-t" data-novo="trocar">Trocar outro hábito</button></div>`;
+}
+function vPlacar(){return Object.entries(D.placar).sort((a,b)=>a[1].quando-b[1].quando).map(([id,x])=>`<div class="log"><span><b class="${x.ef<0?'warn':''}">${x.ef>0?'Ajuda':x.ef<0?'Atrapalha':'Neutro'}.</b> ${esc(x.nome)}</span><span class="row" style="flex:none;gap:4px">${x.ef<0?`<button class="link" id="pt${id}" data-pt="${id}">Trocar</button>`:`<button class="link" id="pd${id}" data-pd="${id}">Usar como deixa</button>`}<button class="link" id="px${id}" data-px="${id}" aria-label="Apagar ${esc(x.nome)}">Apagar</button></span></div>`).join('')}
+const RC=['bem','mal','prova','ajuste'];let pend=0,sujo=false;
+function salvaRev(){clearTimeout(pend);if(!sujo)return;sujo=false;const v={};RC.forEach(k=>v[k]=$('r-'+k).value);const s=sem;
+  $('r-status').textContent='Salvando…';grava('revisoes',s,D.revisoes[s]?'update':'set',v).then(r=>{if(r!==true)sujo=s===sem;$('r-status').textContent=r===true?'Salvo.':'Não foi salvo.'})}
+function vRev(){
+  const t=hoje(),fim=add(sem,6),ant=D.revisoes[add(sem,-7)]?.ajuste;
+  $('snext').disabled=sem>=seg(t);
+  const ls=habs().map(h=>{let a=0,b=0;for(let i=0;i<7;i++){const d=add(sem,i);if(d>t)break;if(feito(h,d)){a++;b++}else if(due(h,d)&&d<t)b++}return{h,a,b}}).filter(x=>x.b);
+  paint($('r-resumo'),`<p class="soft">${cap(curta(sem))} a ${curta(fim)}</p>${ant?`<p class="note" style="margin:12px 0"><b>Você combinou:</b> ${esc(ant)}</p>`:''}<div style="margin-top:12px">${ls.map(x=>`<div class="bar"><span>${esc(x.h.nome)}</span><u><i style="width:${x.a/x.b*100}%;${x.a?'':'min-width:0'}"></i></u><span>${x.a} de ${x.b}</span></div>`).join('')||'<p>Ainda não há marcas nesta semana.</p>'}</div>`);
+  RC.forEach(k=>{const e=$('r-'+k);e.disabled=!ok.revisoes;if(!sujo&&document.activeElement!==e)e.value=D.revisoes[sem]?.[k]||''});
+}
+function draw(){
+  document.body.dataset.v=vista;
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+vista?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  for(const v of['hoje','ano','trocar','revisao'])$('v-'+v).hidden=v!==vista;
+  folha();
+  if(vista==='hoje')paint($('v-hoje'),vHoje());else if(vista==='ano')paint($('v-ano'),vAno());else if(vista==='trocar'){paint($('t-din'),vTrocar());paint($('placar'),vPlacar())}else vRev();
+}
+let tt;function toast(m,undo){const e=$('toast');clearTimeout(tt);e.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{e.hidden=true;undo()};e.append(b)}e.hidden=false;tt=setTimeout(()=>e.hidden=true,7000)}
+
+/* ---------- formulário do hábito ---------- */
+let edId=null;const FC=['nome','ident','deixa','hora','local','atrai','antiga','mini','full','plano','recomp','amb','contrato'];
+paint($('h-dias'),[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" id="h-d${i}" value="${i}"><span>${DC[i]}</span></label>`).join(''));
+paint($('u-emo'),EMO.map((e,i)=>`<label><input type="radio" name="emo" id="u-e${i}" value="${e}"><span>${e}</span></label>`).join(''));
+const lerH=()=>{const o={tipo:$('h-trocar').checked?'trocar':'criar',angular:$('h-angular').checked,inicio:$('h-inicio').value,dias:[0,1,2,3,4,5,6].filter(i=>$('h-d'+i).checked)};FC.forEach(k=>o[k]=$('h-'+k).value.trim());return o};
+function frase(){
+  const o=lerH(),t=o.tipo==='trocar';$('l-antiga').hidden=!t;$('l-amb').textContent=t?'Como esconder a deixa e dificultar a rotina antiga':'O que deixar preparado e à vista';$('s-amb').textContent=t?'Mais passos entre você e o hábito ruim, menos vezes ele acontece.':'Menos passos até começar, mais vezes você começa.';$('h-amb').placeholder=t?'tirar o aplicativo da tela inicial':'o livro em cima do travesseiro';$('l-mini').textContent=t?'Rotina nova, em dois minutos':'Versão de dois minutos';
+  $('frase').textContent=o.mini?(t?`Quando ${o.deixa?'o gatilho for “'+o.deixa+'”':'a vontade vier'}, vou ${o.mini}${o.antiga?' em vez de '+o.antiga:''}.`:`${o.deixa?'Depois de '+o.deixa+', vou':'Vou'} ${o.mini}${o.local?', '+o.local:''}${o.hora?', às '+o.hora:''}.`):'';
+}
+function abreH(o,id){
+  edId=id||null;FC.forEach(k=>$('h-'+k).value=o[k]||'');$(o.tipo==='trocar'?'h-trocar':'h-criar').checked=true;$('h-angular').checked=!!o.angular;
+  const dias=o.dias||(o.agenda?o.agenda[o.agenda.length-1].dias:[0,1,2,3,4,5,6]);for(let i=0;i<7;i++)$('h-d'+i).checked=dias.includes(i);
+  $('h-inicio').value=o.inicio||hoje();$('fh-t').textContent=id?'Plano do hábito':'Novo hábito';$('h-erro').hidden=true;$('h-extra').hidden=!id;
+  if(id){$('h-pausa').textContent=pausado(o,hoje())?'Retomar':'Pausar';const u=agendaUrl(o);$('h-agenda').hidden=!u;if(u)$('h-agenda').href=u}
+  frase();if(!$('dh').open)$('dh').showModal();$('dh').scrollTop=0;
+}
+function agendaUrl(h){
+  if(!h.hora)return'';let d=h.inicio>hoje()?h.inicio:hoje();const ds=h.agenda?h.agenda[h.agenda.length-1].dias:h.dias;
+  for(let i=0;i<7&&!ds.includes(dow(d));i++)d=add(d,1);
+  const a=dt(d);a.setHours(...h.hora.split(':').map(Number));const b=new Date(+a+9e5),f=x=>iso(x).replace(/-/g,'')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
+  const ano=Math.max(2027,a.getFullYear());
+  return'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:h.nome,details:'Mínimo: '+h.mini,dates:f(a)+'/'+f(b),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,recur:'RRULE:FREQ=WEEKLY;BYDAY='+ds.map(i=>['SU','MO','TU','WE','TH','FR','SA'][i]).join(',')+';UNTIL='+ano+'1231T235959Z'});
+}
+$('fh').oninput=frase;
+$('fh').onsubmit=e=>{e.preventDefault();const{dias,...o}=lerH();
+  const er=!o.nome?['Dê um nome ao hábito.','nome']:!o.mini?['Escreva a versão de dois minutos.','mini']:!dias.length?['Escolha ao menos um dia da semana.','d1']:!o.inicio?['Escolha a data de início.','inicio']:null;
+  if(er){$('h-erro').textContent=er[0];$('h-erro').hidden=false;$('h-'+er[1]).focus();return}
+  if(!B){$('h-erro').textContent='Seus registros ainda estão abrindo. Tente em instantes.';$('h-erro').hidden=false;return}
+  const t=hoje();
+  if(edId&&D.habitos[edId]){const h=D.habitos[edId],ag=h.agenda.map(a=>({de:a.de,dias:[...a.dias]})),u=ag[ag.length-1];
+    if(String(u.dias)!==String(dias)){if(u.de>=t||h.inicio>=t)u.dias=dias;else ag.push({de:t,dias})}
+    grava('habitos',edId,'update',{...o,agenda:ag})}
+  else{const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);grava('habitos',id,'set',{...o,agenda:[{de:o.inicio,dias}],pausas:[],marks:{},criado:Date.now()});if(o.inicio>t)toast('Salvo. Começa em '+curta(o.inicio)+'.')}
+  $('dh').close()};
+$('h-pausa').onclick=()=>{const h=D.habitos[edId],t=hoje();let p=(h.pausas||[]).map(x=>({...x}));
+  if(pausado(h,t))p=p.map(x=>x.ate?x:{de:x.de,ate:add(t,-1)}).filter(x=>x.ate>=x.de);else{p.push({de:t,ate:null});toast('Em pausa. A corrente fica guardada até você retomar.')}
+  grava('habitos',edId,'update',{pausas:p});$('dh').close()};
+$('h-del').onclick=()=>{const id=edId,h=D.habitos[id];grava('habitos',id,'delete');$('dh').close();toast('“'+h.nome+'” foi excluído.',()=>grava('habitos',id,'set',h))};
+
+/* ---------- vontade ---------- */
+function abreU(){$('fu').reset();paint($('u-hab'),habs().filter(h=>h.tipo==='trocar').map(h=>`<option value="${h.id}">${esc(h.nome)}</option>`).join(''));$('du').showModal()}
+$('fu').onsubmit=e=>{e.preventDefault();const v=k=>$('u-'+k).value.trim();
+  grava('impulsos','u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),'set',{hab:v('hab'),lugar:v('lugar'),quem:v('quem'),antes:v('antes'),recomp:v('recomp'),emo:document.querySelector('[name=emo]:checked')?.value||'',fez:$('u-nova').checked?'nova':'antiga',quando:Date.now()}).then(r=>{if(r===true)toast('Registrado. Perceber a vontade já é metade da troca.')});$('du').close()};
+
+$('fp').onsubmit=e=>{e.preventDefault();const n=$('p-nome').value.trim();if(!n)return $('p-nome').focus();
+  grava('placar','p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),'set',{nome:n,ef:+document.querySelector('[name=ef]:checked').value,quando:Date.now()}).then(r=>{if(r===true&&$('p-nome').value.trim()===n){$('fp').reset();$('p-nome').focus()}})};
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+  if('close'in s)b.closest('dialog').close();
+  else if(s.h){const at=D.habitos[s.h].marks?.[dia]||0,n=+s.m===2?(at?0:2):(at===1?0:1);grava('habitos',s.h,'update',{marks:{[dia]:n}})}
+  else if(s.ed)abreH(D.habitos[s.ed],s.ed);
+  else if(s.pre)abreH(PRE[s.pre]);
+  else if('novo'in s)abreH({tipo:s.novo});
+  else if('u'in s)abreU();
+  else if(s.pt)abreH({tipo:'trocar',antiga:D.placar[s.pt].nome});
+  else if(s.pd)abreH({deixa:D.placar[s.pd].nome});
+  else if(s.px){const u=D.placar[s.px];grava('placar',s.px,'delete');toast('Apagado do placar.',()=>grava('placar',s.px,'set',u))}
+  else if(s.dia){dia=s.dia;location.hash='hoje'}
+  else if(s.delu){const u=D.impulsos[s.delu];grava('impulsos',s.delu,'delete');toast('Registro apagado.',()=>grava('impulsos',s.delu,'set',u))}});
+document.addEventListener('change',e=>{if(e.target.id==='filtro'){sel=e.target.value;draw()}});
+$('dprev').onclick=()=>{dia=add(dia,-1);draw()};$('dnext').onclick=()=>{if(dia<hoje())dia=add(dia,1);draw()};$('dhoje').onclick=()=>{dia=hoje();draw()};
+$('sprev').onclick=()=>{salvaRev();sem=add(sem,-7);draw()};$('snext').onclick=()=>{salvaRev();sem=add(sem,7);draw()};
+RC.forEach(k=>{$('r-'+k).oninput=()=>{sujo=true;clearTimeout(pend);pend=setTimeout(salvaRev,900)};$('r-'+k).onblur=salvaRev});
+const rota=()=>{const v=location.hash.slice(1);if(vista==='revisao')salvaRev();vista=['hoje','ano','trocar','revisao'].includes(v)?v:'hoje';draw()};
+addEventListener('hashchange',()=>{rota();scrollTo(0,0)});
+const vira=()=>{const t=hoje();if(t!==ultimo){if(dia===ultimo)dia=t;if(sem===seg(ultimo)&&!sujo)sem=seg(t);ultimo=t;draw()}};
+setInterval(vira,30000);document.addEventListener('visibilitychange',vira);
+
+/* uma versão nova da página não perde o que estava sendo digitado */
+const campos=()=>[...document.querySelectorAll('dialog[open] input,dialog[open] select')].map(x=>[x.id,/radio|checkbox/.test(x.type)?x.checked:x.value]);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>{salvaRev();return{dia,sem,sel,dh:$('dh').open,du:$('du').open,edId,campos:campos(),pn:$('p-nome').value}});
+const start=s=>{if(s?.dia){dia=s.dia;sem=s.sem;sel=s.sel}$('p-nome').value=s?.pn||'';rota();abrir();
+  if(s?.dh||s?.du){if(s.dh){abreH({});edId=s.edId;if(edId)$('fh-t').textContent='Plano do hábito'}else $('du').showModal();
+    const por=()=>s.campos.forEach(([i,v])=>{const x=$(i);if(x)typeof v==='boolean'?x.checked=v:x.value=v});por();frase();
+    if(s.du){const w=setInterval(()=>{if(ok.habitos){clearInterval(w);paint($('u-hab'),habs().filter(h=>h.tipo==='trocar').map(h=>`<option value="${h.id}">${esc(h.nome)}</option>`).join(''));$('u-hab').value=s.campos.find(c=>c[0]==='u-hab')?.[1]}},200)}}};
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
